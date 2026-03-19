@@ -455,7 +455,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Scrollable area: chat messages */}
-            <div className="flex-1 overflow-auto px-8 py-4">
+            <div className="overflow-auto px-8 py-4">
               {aiMessages.length > 0 && (
                 <div className="mb-6 space-y-4">
                   {aiMessages.map((msg, idx) => (
