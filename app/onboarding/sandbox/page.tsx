@@ -137,9 +137,8 @@ export default function SandboxOnboardingPage() {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 flex">
-          {/* Left content area */}
-          <div className="flex-1 flex flex-col px-10 py-8 max-w-xl">
+        <main className="flex-1 flex items-center justify-center">
+          <div className="flex flex-col px-10 py-8 max-w-xl w-full">
             {/* Progress bar */}
             <div className="flex items-center gap-1 mb-8 self-end">
               {[1, 2, 3].map((s) => (
@@ -199,68 +198,6 @@ export default function SandboxOnboardingPage() {
             </div>
           </div>
 
-          {/* Right panel - browser mockup */}
-          <div className="w-80 p-8 flex flex-col justify-center">
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
-              {/* Browser chrome */}
-              <div className="bg-gray-100 px-3 py-2 flex items-center gap-1.5 border-b border-gray-200">
-                <div className="w-3 h-3 rounded-full bg-red-400" />
-                <div className="w-3 h-3 rounded-full bg-yellow-400" />
-                <div className="w-3 h-3 rounded-full bg-green-400" />
-                <div className="flex-1 mx-2 bg-white rounded px-2 py-0.5 text-xs text-gray-400 border border-gray-200">
-                  sandbox.2c2p.com
-                </div>
-              </div>
-
-              {/* Browser content */}
-              <div className="bg-gray-800 text-white">
-                {/* Sandbox header */}
-                <div className="px-4 py-3 border-b border-gray-700 flex items-center justify-between">
-                  <span className="text-xs font-bold text-yellow-400 uppercase tracking-wider">Sandbox</span>
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-1.5 h-1.5 rounded-full bg-green-400" />
-                    <span className="text-xs text-gray-400">Active</span>
-                  </div>
-                </div>
-
-                {/* Sidebar mock */}
-                <div className="flex">
-                  <div className="w-10 bg-gray-900 py-4 flex flex-col items-center gap-4">
-                    <div className="w-6 h-6 rounded bg-blue-600 flex items-center justify-center text-white text-xs font-bold">M</div>
-                    {[...Array(4)].map((_, i) => (
-                      <div key={i} className="w-4 h-4 rounded bg-gray-700" />
-                    ))}
-                  </div>
-                  <div className="flex-1 p-3">
-                    <div className="flex items-center gap-2 px-2 py-1.5 rounded bg-blue-600 bg-opacity-20 border border-blue-500 border-opacity-30 mb-2">
-                      <div className="w-3 h-3 rounded-full bg-green-500 flex-shrink-0" />
-                      <span className="text-xs text-white font-medium">Magic Onboard</span>
-                    </div>
-                    {[...Array(4)].map((_, i) => (
-                      <div key={i} className="flex items-center gap-2 px-2 py-1.5 mb-1">
-                        <div className="w-3 h-3 rounded bg-gray-600" />
-                        <div className={`h-2 bg-gray-600 rounded ${i % 2 === 0 ? "w-16" : "w-12"}`} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Content area */}
-                <div className="px-4 pb-4">
-                  <div className="h-2 bg-gray-600 rounded w-3/4 mb-2" />
-                  <div className="h-2 bg-gray-700 rounded w-1/2 mb-3" />
-                  <div className="grid grid-cols-3 gap-2">
-                    {[...Array(3)].map((_, i) => (
-                      <div key={i} className="bg-gray-700 rounded p-2">
-                        <div className="h-1.5 bg-gray-500 rounded mb-1" />
-                        <div className="h-3 bg-gray-500 rounded" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
         </main>
       </div>
 
