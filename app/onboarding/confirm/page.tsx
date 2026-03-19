@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   Bell,
   Search,
@@ -161,6 +162,8 @@ const documents = [
 ];
 
 export default function ConfirmPage() {
+  const router = useRouter();
+
   return (
     <div className="flex flex-col h-screen bg-gray-50 font-sans">
       <TopNavbar />
@@ -333,7 +336,10 @@ export default function ConfirmPage() {
                   <ArrowLeft className="w-4 h-4" />
                   Back
                 </a>
-                <button className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-8 py-2.5 rounded-lg transition-colors">
+                <button
+                  onClick={() => router.push("/submit")}
+                  className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-8 py-2.5 rounded-lg transition-colors"
+                >
                   Register
                 </button>
               </div>
