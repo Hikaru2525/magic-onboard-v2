@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 const steps = [
   {
@@ -23,6 +24,8 @@ const steps = [
 
 export default function SandboxOnboardingPage() {
   const [activeStep] = useState(1);
+  const searchParams = useSearchParams();
+  const loginMethod = searchParams.get("login");
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -210,7 +213,7 @@ export default function SandboxOnboardingPage() {
           Back
         </Link>
         <Link
-          href="/dashboard"
+          href={loginMethod === "google" ? "/dashboard?login=google" : "/dashboard"}
           className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-6 py-2.5 rounded-lg transition flex items-center gap-2"
         >
           Go to sandbox

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 
 // Simple sparkline SVG
 function Sparkline({ data, color }: { data: number[]; color: string }) {
@@ -234,6 +235,34 @@ export default function DashboardPage() {
   const [aiMessages, setAiMessages] = useState<AiMessage[]>([]);
   const [isThinking, setIsThinking] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [tooltipStep, setTooltipStep] = useState<number>(0); // 0 = hidden, 1 = credential, 2 = api keys, 3 = payments
+  const credentialRef = useRef<HTMLDivElement>(null);
+  const apiKeysRef = useRef<HTMLDivElement>(null);
+  const paymentsRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    if (searchParams.get("login") === "google") {
+      setTooltipStep(1);
+    }
+  }, [searchParams]);
+
+  const handleTooltipNext = () => {
+    if (tooltipStep === 1) {
+      setTooltipStep(2);
+      apiKeysRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    } else if (tooltipStep === 2) {
+      setTooltipStep(3);
+    } else if (tooltipStep === 3) {
+      setTooltipStep(0);
+      router.push("/payment-links/create");
+    }
+  };
+
+  const handleTooltipSkip = () => {
+    setTooltipStep(0);
+  };
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -412,8 +441,20 @@ export default function DashboardPage() {
             <div className="mt-4 mb-1">
               <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider px-2 mb-1">Products</p>
             </div>
+            <Link
+              ref={paymentsRef}
+              href="/payment-links/create"
+              className={`w-full flex items-center gap-2.5 px-2 py-2 rounded-lg text-xs font-medium mb-0.5 transition-colors ${
+                tooltipStep === 3
+                  ? "relative z-50 bg-white text-blue-700 ring-2 ring-blue-500"
+                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+              }`}
+              onClick={(e) => { if (tooltipStep === 3) e.preventDefault(); }}
+            >
+              <div className="w-4 h-4 rounded bg-gray-200" />
+              Payments
+            </Link>
             {[
-              { label: "Payments", href: "/payment-links/create" },
               { label: "Billing", href: "#" },
               { label: "Reporting", href: "#" },
               { label: "More", href: "#" },
@@ -614,7 +655,7 @@ export default function DashboardPage() {
               </div>
 
               {/* Your Credential */}
-              <div className="p-4 border-b border-gray-100">
+              <div ref={credentialRef} className={`p-4 border-b border-gray-100 relative ${tooltipStep === 1 ? "z-50 bg-white rounded-lg" : ""}`}>
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-semibold text-gray-900">Your credential</h3>
                 </div>
@@ -656,7 +697,7 @@ export default function DashboardPage() {
               </div>
 
               {/* API Keys */}
-              <div className="p-4 border-b border-gray-100">
+              <div ref={apiKeysRef} className={`p-4 border-b border-gray-100 relative ${tooltipStep === 2 ? "z-50 bg-white rounded-lg" : ""}`}>
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-semibold text-gray-900">API keys</h3>
                   <Link href="#" className="text-xs text-blue-600 hover:text-blue-700">View docs</Link>
@@ -769,6 +810,131 @@ export default function DashboardPage() {
           )}
         </main>
       </div>
+
+      {/* Onboarding tooltip overlay */}
+      {tooltipStep > 0 && (
+        <>
+          {/* Dimmed overlay */}
+          <div className="fixed inset-0 bg-black/50 z-40" onClick={handleTooltipSkip} />
+
+          {/* Tooltip for Your Credential */}
+          {tooltipStep === 1 && (
+            <div
+              className="fixed z-50"
+              style={{
+                top: credentialRef.current
+                  ? credentialRef.current.getBoundingClientRect().top + credentialRef.current.offsetHeight / 2 - 60
+                  : "40%",
+                left: credentialRef.current
+                  ? credentialRef.current.getBoundingClientRect().left - 320
+                  : "50%",
+              }}
+            >
+              <div className="bg-blue-600 text-white rounded-lg shadow-xl p-5 w-72 relative">
+                <div className="absolute right-[-8px] top-1/2 -translate-y-1/2 w-0 h-0 border-t-8 border-b-8 border-l-8 border-t-transparent border-b-transparent border-l-blue-600" />
+                <p className="font-semibold text-sm mb-2">Your Credential</p>
+                <p className="text-xs text-blue-100 leading-relaxed mb-4">
+                  Here you can find your Merchant ID, Sandbox URL, and Callback URL. Use these to integrate with our payment API.
+                </p>
+                <div className="flex items-center justify-between">
+                  <button onClick={handleTooltipSkip} className="text-xs text-blue-200 hover:text-white underline">
+                    Skip tour
+                  </button>
+                  <button
+                    onClick={handleTooltipNext}
+                    className="bg-white text-blue-600 text-xs font-semibold px-4 py-1.5 rounded-md hover:bg-blue-50 transition"
+                  >
+                    Next
+                  </button>
+                </div>
+                <div className="flex items-center gap-1.5 mt-3">
+                  <div className="w-2 h-2 rounded-full bg-white" />
+                  <div className="w-2 h-2 rounded-full bg-blue-400" />
+                  <div className="w-2 h-2 rounded-full bg-blue-400" />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tooltip for API Keys */}
+          {tooltipStep === 2 && (
+            <div
+              className="fixed z-50"
+              style={{
+                top: apiKeysRef.current
+                  ? apiKeysRef.current.getBoundingClientRect().top + apiKeysRef.current.offsetHeight / 2 - 60
+                  : "50%",
+                left: apiKeysRef.current
+                  ? apiKeysRef.current.getBoundingClientRect().left - 320
+                  : "50%",
+              }}
+            >
+              <div className="bg-blue-600 text-white rounded-lg shadow-xl p-5 w-72 relative">
+                <div className="absolute right-[-8px] top-1/2 -translate-y-1/2 w-0 h-0 border-t-8 border-b-8 border-l-8 border-t-transparent border-b-transparent border-l-blue-600" />
+                <p className="font-semibold text-sm mb-2">API Keys</p>
+                <p className="text-xs text-blue-100 leading-relaxed mb-4">
+                  Your publishable and secret API keys are here. Use them to authenticate requests to the 2C2P payment gateway.
+                </p>
+                <div className="flex items-center justify-between">
+                  <button onClick={handleTooltipSkip} className="text-xs text-blue-200 hover:text-white underline">
+                    Skip tour
+                  </button>
+                  <button
+                    onClick={handleTooltipNext}
+                    className="bg-white text-blue-600 text-xs font-semibold px-4 py-1.5 rounded-md hover:bg-blue-50 transition"
+                  >
+                    Next
+                  </button>
+                </div>
+                <div className="flex items-center gap-1.5 mt-3">
+                  <div className="w-2 h-2 rounded-full bg-blue-400" />
+                  <div className="w-2 h-2 rounded-full bg-white" />
+                  <div className="w-2 h-2 rounded-full bg-blue-400" />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Tooltip for Payments */}
+          {tooltipStep === 3 && (
+            <div
+              className="fixed z-50"
+              style={{
+                top: paymentsRef.current
+                  ? paymentsRef.current.getBoundingClientRect().top + paymentsRef.current.offsetHeight / 2 - 60
+                  : "50%",
+                left: paymentsRef.current
+                  ? paymentsRef.current.getBoundingClientRect().right + 12
+                  : "50%",
+              }}
+            >
+              <div className="bg-blue-600 text-white rounded-lg shadow-xl p-5 w-72 relative">
+                <div className="absolute left-[-8px] top-1/2 -translate-y-1/2 w-0 h-0 border-t-8 border-b-8 border-r-8 border-t-transparent border-b-transparent border-r-blue-600" />
+                <p className="font-semibold text-sm mb-2">Payments</p>
+                <p className="text-xs text-blue-100 leading-relaxed mb-4">
+                  Create payment links and start accepting payments. Click next to explore the payments page.
+                </p>
+                <div className="flex items-center justify-between">
+                  <button onClick={handleTooltipSkip} className="text-xs text-blue-200 hover:text-white underline">
+                    Skip tour
+                  </button>
+                  <button
+                    onClick={handleTooltipNext}
+                    className="bg-white text-blue-600 text-xs font-semibold px-4 py-1.5 rounded-md hover:bg-blue-50 transition"
+                  >
+                    Next
+                  </button>
+                </div>
+                <div className="flex items-center gap-1.5 mt-3">
+                  <div className="w-2 h-2 rounded-full bg-blue-400" />
+                  <div className="w-2 h-2 rounded-full bg-blue-400" />
+                  <div className="w-2 h-2 rounded-full bg-white" />
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

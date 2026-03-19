@@ -14,7 +14,7 @@ export default function LoginPage() {
   const handleSocialLogin = (method: string) => {
     setLoading(method);
     setTimeout(() => {
-      router.push("/onboarding/sandbox");
+      router.push(method === "google" ? "/onboarding/sandbox?login=google" : "/onboarding/sandbox");
     }, 2000);
   };
 
