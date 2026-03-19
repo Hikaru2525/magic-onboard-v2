@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ChevronDown, CheckCircle, XCircle } from "lucide-react";
 
 const steps = [
@@ -89,6 +90,7 @@ function SelectInput({ value }: { value: string }) {
 
 export default function ConfirmPage() {
   const [currentStep] = useState(1);
+  const router = useRouter();
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 text-sm">
@@ -237,7 +239,10 @@ export default function ConfirmPage() {
             <a href="/onboarding" className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1">
               ← Back
             </a>
-            <button className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-16 py-3 rounded-lg transition-colors">
+            <button
+              onClick={() => router.push("/submit")}
+              className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-16 py-3 rounded-lg transition-colors"
+            >
               Register
             </button>
           </div>
