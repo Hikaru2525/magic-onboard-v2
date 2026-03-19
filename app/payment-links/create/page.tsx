@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const toggleOptions = [
   { label: "Collect customer names", badge: "New" },
@@ -35,6 +36,15 @@ function Toggle({ defaultOn = false }: { defaultOn?: boolean }) {
 
 export default function CreatePaymentLinkPage() {
   const [activeTab, setActiveTab] = useState<"payment" | "after">("payment");
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [productName, setProductName] = useState("");
+  const router = useRouter();
+
+  const formattedAmount = amount
+    ? `฿${parseFloat(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : "฿0.00";
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -92,6 +102,8 @@ export default function CreatePaymentLinkPage() {
                 <input
                   type="text"
                   placeholder="Find or add a test product..."
+                  value={productName}
+                  onChange={(e) => setProductName(e.target.value)}
                   className="w-full border border-gray-200 rounded-lg pl-9 pr-4 py-2.5 text-sm text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
                 />
                 <svg
@@ -145,6 +157,24 @@ export default function CreatePaymentLinkPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
+              </div>
+            </div>
+
+            {/* Amount Field */}
+            <div>
+              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
+                Amount
+              </h2>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">฿</span>
+                <input
+                  type="number"
+                  placeholder="0.00"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="w-full border border-gray-200 rounded-lg pl-7 pr-12 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 font-medium">THB</span>
               </div>
             </div>
 
@@ -238,8 +268,8 @@ export default function CreatePaymentLinkPage() {
 
                 {/* Product */}
                 <div>
-                  <p className="text-xs text-gray-400">Product name</p>
-                  <p className="text-2xl font-bold text-gray-900">฿0.00</p>
+                  <p className="text-gray-400" style={{fontSize:"20px"}}>{productName || "Product name"}</p>
+                  <p className="text-2xl font-bold text-gray-900">{formattedAmount}</p>
                 </div>
 
                 {/* Section label */}
@@ -269,16 +299,25 @@ export default function CreatePaymentLinkPage() {
                     </div>
                     {/* Mini card form */}
                     <div className="px-3 py-3 space-y-2 bg-white">
-                      <div className="border border-gray-200 rounded-md px-2 py-1.5 text-xs text-gray-300 bg-gray-50">
-                        1234 1234 1234 1234
-                      </div>
+                      <input
+                        type="text"
+                        placeholder="1234 1234 1234 1234"
+                        maxLength={19}
+                        className="w-full border border-gray-200 rounded-md px-2 py-1.5 text-xs text-gray-600 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-400 placeholder-gray-300"
+                      />
                       <div className="grid grid-cols-2 gap-2">
-                        <div className="border border-gray-200 rounded-md px-2 py-1.5 text-xs text-gray-300 bg-gray-50">
-                          MM / YY
-                        </div>
-                        <div className="border border-gray-200 rounded-md px-2 py-1.5 text-xs text-gray-300 bg-gray-50">
-                          CVC
-                        </div>
+                        <input
+                          type="text"
+                          placeholder="MM / YY"
+                          maxLength={7}
+                          className="border border-gray-200 rounded-md px-2 py-1.5 text-xs text-gray-600 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-400 placeholder-gray-300"
+                        />
+                        <input
+                          type="text"
+                          placeholder="CVC"
+                          maxLength={4}
+                          className="border border-gray-200 rounded-md px-2 py-1.5 text-xs text-gray-600 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-400 placeholder-gray-300"
+                        />
                       </div>
                     </div>
                   </div>
@@ -294,9 +333,21 @@ export default function CreatePaymentLinkPage() {
                 </div>
 
                 {/* Pay button */}
-                <Link href="/checkout/card" className="block w-full bg-blue-600 text-white text-xs font-semibold py-2.5 rounded-lg text-center">
-                  Pay
-                </Link>
+                <button
+                  onClick={() => {
+                    setLoading(true);
+                    setTimeout(() => { setLoading(false); setShowSuccess(true); }, 1500);
+                  }}
+                  disabled={loading}
+                  className="flex items-center justify-center gap-2 w-full bg-blue-600 text-white text-xs font-semibold py-2.5 rounded-lg disabled:opacity-80"
+                >
+                  {loading ? (
+                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                    </svg>
+                  ) : "Pay"}
+                </button>
 
                 {/* Footer */}
                 <p className="text-center text-xs text-gray-300">
@@ -309,6 +360,45 @@ export default function CreatePaymentLinkPage() {
           </div>
         </div>
       </div>
+
+      {/* Payment Approved Modal */}
+      {showSuccess && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <style>{`
+            @keyframes scaleIn {
+              0% { transform: scale(0); opacity: 0; }
+              60% { transform: scale(1.15); }
+              100% { transform: scale(1); opacity: 1; }
+            }
+            @keyframes drawCheck {
+              0% { stroke-dashoffset: 30; }
+              100% { stroke-dashoffset: 0; }
+            }
+            .circle-animate { animation: scaleIn 0.4s ease forwards; }
+            .check-animate {
+              stroke-dasharray: 30;
+              stroke-dashoffset: 30;
+              animation: drawCheck 0.4s ease 0.35s forwards;
+            }
+          `}</style>
+          <div className="bg-white rounded-2xl shadow-2xl p-8 flex flex-col items-center gap-5 w-80">
+            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center circle-animate">
+              <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path className="check-animate" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div className="text-center">
+              <h2 className="text-lg font-bold text-gray-900">Payment approved</h2>
+            </div>
+            <button
+              onClick={() => router.push("/dashboard")}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors"
+            >
+              Go to dashboard
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
